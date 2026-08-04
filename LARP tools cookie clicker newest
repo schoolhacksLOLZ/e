@@ -1,0 +1,1342 @@
+(() => {
+    document.getElementById("custom-larp-tools")?.remove();
+
+    const menu = document.createElement("div");
+    menu.id = "custom-larp-tools";
+
+    menu.innerHTML = `
+    <style>
+        #custom-larp-tools {
+            position: fixed;
+            top: 18px;
+            right: 18px;
+            z-index: 999999;
+            font-family: Arial, sans-serif;
+            color: #eee;
+        }
+
+        #larp-panel {
+            width: 190px;
+            max-height: 80vh;
+            overflow-y: auto;
+            background: #141414;
+            border: 1px solid #333;
+            border-radius: 10px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.7);
+            padding: 8px;
+        }
+
+        #larp-title {
+            font-size: 14px;
+            font-weight: bold;
+            text-align: center;
+            padding: 7px;
+            color: #fff;
+            border-bottom: 1px solid #292929;
+            cursor: move;
+            letter-spacing: .8px;
+        }
+
+        .larp-section {
+            margin-top: 9px;
+            margin-bottom: 4px;
+            padding-left: 3px;
+            color: #777;
+            font-size: 9px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .larp-btn {
+            width: 100%;
+            border: 1px solid #303030;
+            background: #1d1d1d;
+            color: #ddd;
+            border-radius: 6px;
+            padding: 7px 8px;
+            margin: 2px 0;
+            font-size: 10px;
+            text-align: left;
+            cursor: pointer;
+            transition: .12s;
+        }
+
+        .larp-btn:hover {
+            background: #292929;
+            border-color: #4a4a4a;
+        }
+
+        .larp-btn:active {
+            transform: scale(.98);
+        }
+
+        .larp-page {
+            display: none;
+        }
+
+        .larp-page.active {
+            display: block;
+        }
+
+        .larp-back {
+            text-align: center;
+            background: #171717;
+            margin-bottom: 6px;
+        }
+
+        .larp-info {
+            text-align: center;
+            padding: 12px 5px;
+            color: #aaa;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .larp-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,.72);
+            z-index: 1000000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .larp-popup {
+            width: 290px;
+            background: #171717;
+            border: 1px solid #3a3a3a;
+            border-radius: 10px;
+            padding: 16px;
+            color: white;
+            box-shadow: 0 15px 45px rgba(0,0,0,.8);
+        }
+
+        .larp-popup h2 {
+            font-size: 16px;
+            margin: 0 0 6px;
+        }
+
+        .larp-popup p {
+            color: #888;
+            font-size: 11px;
+            margin: 0 0 10px;
+        }
+
+        .larp-input,
+        .larp-select {
+            width: 100%;
+            box-sizing: border-box;
+            background: #0e0e0e;
+            color: #eee;
+            border: 1px solid #333;
+            border-radius: 6px;
+            padding: 8px;
+            margin-bottom: 8px;
+            outline: none;
+        }
+
+        .larp-actions {
+            display: flex;
+            gap: 6px;
+            justify-content: flex-end;
+        }
+
+        .larp-actions button {
+            border-radius: 6px;
+            padding: 7px 10px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .larp-cancel {
+            background: #222;
+            border: 1px solid #333;
+            color: #aaa;
+        }
+
+        .larp-confirm {
+            background: #eee;
+            border: 1px solid #eee;
+            color: #111;
+        }
+
+        .larp-stat {
+            background: #101010;
+            border: 1px solid #292929;
+            border-radius: 6px;
+            padding: 7px;
+            margin: 4px 0;
+            text-align: left;
+        }
+
+        .larp-stat span {
+            float: right;
+            color: white;
+        }
+    </style>
+
+    <div id="larp-panel">
+
+        <div id="larp-title">LARP TOOLS</div>
+
+        <!-- MAIN -->
+        <div class="larp-page active" id="larp-main">
+
+            <div class="larp-section">Menu</div>
+
+            <button class="larp-btn" id="open-exploits">
+                ⚡ Exploits
+            </button>
+
+            <button class="larp-btn" id="open-cool">
+                😎 Cool People
+            </button>
+
+            <button class="larp-btn" id="open-school">
+                🏫 School
+            </button>
+
+        </div>
+
+        <!-- EXPLOITS -->
+        <div class="larp-page" id="larp-exploits">
+
+            <button class="larp-btn larp-back" id="back-main">
+                ← Back
+            </button>
+
+            <div class="larp-section">Cookies</div>
+
+            <button class="larp-btn" id="give-cookies">
+                🍪 Give Cookies
+            </button>
+
+            <button class="larp-btn" id="give-lumps">
+                🍬 Give Sugar Lumps
+            </button>
+
+            <button class="larp-btn" id="give-chips">
+                🍫 Give Heavenly Chips
+            </button>
+
+            <button class="larp-btn" id="give-prestige">
+                ⭐ Give Prestige
+            </button>
+
+            <div class="larp-section">Buildings</div>
+
+            <button class="larp-btn" id="buy-stuff">
+                🛒 Buy Stuff
+            </button>
+
+            <button class="larp-btn" id="max-buildings">
+                🏭 Max All Buildings
+            </button>
+
+            <button class="larp-btn" id="reset-prices">
+                💰 Reset Building Prices
+            </button>
+
+            <div class="larp-section">Game Controls</div>
+
+            <button class="larp-btn" id="auto-click">
+                🖱️ Auto Clicker: OFF
+            </button>
+
+            <button class="larp-btn" id="freeze-game">
+                ❄️ Freeze Timers: OFF
+            </button>
+
+            <button class="larp-btn" id="remove-ads">
+                🚫 Remove Ads
+            </button>
+
+            <button class="larp-btn" id="dev-tools">
+                🛠️ Dev Tools
+            </button>
+
+            <div class="larp-section">Golden Cookies</div>
+
+            <button class="larp-btn" id="golden-cookie">
+                ✨ Spawn Golden Cookie
+            </button>
+
+            <button class="larp-btn" id="wrath-cookie">
+                😈 Spawn Wrath Cookie
+            </button>
+
+            <div class="larp-section">Unlocks</div>
+
+            <button class="larp-btn" id="unlock-upgrades">
+                🔓 Unlock All Upgrades
+            </button>
+
+            <button class="larp-btn" id="unlock-achievements">
+                🏆 Unlock All Achievements
+            </button>
+
+            <div class="larp-section">Information</div>
+
+            <button class="larp-btn" id="show-stats">
+                📊 Game Stats
+            </button>
+
+            <button class="larp-btn" id="show-cps">
+                ⚙️ Show CPS
+            </button>
+
+            <button class="larp-btn" id="show-cookies">
+                🍪 Show Cookie Count
+            </button>
+
+        </div>
+
+        <!-- COOL PEOPLE -->
+        <div class="larp-page" id="larp-cool">
+
+            <button class="larp-btn larp-back" id="back-cool">
+                ← Back
+            </button>
+
+            <div class="larp-info">
+                <b style="color:white;font-size:15px;">
+                    😎 Cool People
+                </b>
+
+                <br><br>
+
+                Made by
+
+                <br>
+
+                <strong style="color:white;">
+                    schoolhacksLOLZ
+                </strong>
+            </div>
+
+        </div>
+
+        <!-- SCHOOL -->
+        <div class="larp-page" id="larp-school">
+
+            <button class="larp-btn larp-back" id="back-school">
+                ← Back
+            </button>
+
+            <div class="larp-info">
+                <b style="color:white;font-size:15px;">
+                    🏫 School
+                </b>
+
+                <br><br>
+
+                Made by
+
+                <br>
+
+                <strong style="color:white;">
+                    Tobias v/ Toby
+                </strong>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- GENERIC INPUT POPUP -->
+    <div class="larp-overlay" id="input-popup">
+        <div class="larp-popup">
+
+            <h2 id="popup-title">Enter Amount</h2>
+
+            <p id="popup-description">
+                Enter a number.
+            </p>
+
+            <input
+                class="larp-input"
+                id="popup-input"
+                type="number"
+                min="0"
+                step="1"
+                placeholder="Amount"
+            >
+
+            <div class="larp-actions">
+
+                <button class="larp-cancel" id="popup-cancel">
+                    Cancel
+                </button>
+
+                <button class="larp-confirm" id="popup-confirm">
+                    Confirm
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- BUY POPUP -->
+    <div class="larp-overlay" id="buy-popup">
+
+        <div class="larp-popup">
+
+            <h2>🛒 Buy Stuff</h2>
+
+            <p>
+                Choose a building and amount.
+            </p>
+
+            <select
+                class="larp-select"
+                id="building-select">
+            </select>
+
+            <input
+                class="larp-input"
+                id="building-amount"
+                type="number"
+                min="1"
+                value="1"
+            >
+
+            <p>
+                Cookies are restored after buying.
+            </p>
+
+            <div class="larp-actions">
+
+                <button class="larp-cancel" id="buy-cancel">
+                    Cancel
+                </button>
+
+                <button class="larp-confirm" id="buy-confirm">
+                    Buy
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- SCHOOL PASSWORD -->
+    <div class="larp-overlay" id="school-popup">
+
+        <div class="larp-popup">
+
+            <h2>🏫 School</h2>
+
+            <p>
+                What's the password?
+            </p>
+
+            <input
+                class="larp-input"
+                id="school-password"
+                type="password"
+                placeholder="Password"
+            >
+
+            <div class="larp-actions">
+
+                <button class="larp-cancel" id="school-cancel">
+                    Cancel
+                </button>
+
+                <button class="larp-confirm" id="school-confirm">
+                    Enter
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- STATS -->
+    <div class="larp-overlay" id="stats-popup">
+
+        <div class="larp-popup">
+
+            <h2>📊 Game Stats</h2>
+
+            <div id="stats-content"></div>
+
+            <br>
+
+            <div class="larp-actions">
+
+                <button
+                    class="larp-confirm"
+                    id="stats-close">
+                    Close
+                </button>
+
+            </div>
+
+        </div>
+
+    </div>
+    `;
+
+    document.body.appendChild(menu);
+
+    const $ = id => document.getElementById(id);
+
+    const pages = {
+        main: $("larp-main"),
+        exploits: $("larp-exploits"),
+        cool: $("larp-cool"),
+        school: $("larp-school")
+    };
+
+    function page(page) {
+        Object.values(pages).forEach(p =>
+            p.classList.remove("active")
+        );
+
+        page.classList.add("active");
+    }
+
+    // =========================
+    // PAGE NAVIGATION
+    // =========================
+
+    $("open-exploits").onclick = () =>
+        page(pages.exploits);
+
+    $("open-cool").onclick = () =>
+        page(pages.cool);
+
+    $("back-cool").onclick = () =>
+        page(pages.main);
+
+    $("back-main").onclick = () =>
+        page(pages.main);
+
+    $("back-school").onclick = () =>
+        page(pages.main);
+
+    // =========================
+    // GENERIC INPUT SYSTEM
+    // =========================
+
+    const inputPopup = $("input-popup");
+    const popupInput = $("popup-input");
+
+    let inputAction = null;
+
+    function ask(title, description, callback) {
+        $("popup-title").textContent = title;
+        $("popup-description").textContent = description;
+
+        popupInput.value = "";
+        inputAction = callback;
+
+        inputPopup.style.display = "flex";
+        popupInput.focus();
+    }
+
+    $("popup-cancel").onclick = () => {
+        inputPopup.style.display = "none";
+        inputAction = null;
+    };
+
+    $("popup-confirm").onclick = () => {
+
+        const amount = Number(popupInput.value);
+
+        if (!Number.isFinite(amount) || amount < 0) {
+            alert("Enter a valid number.");
+            return;
+        }
+
+        if (inputAction)
+            inputAction(amount);
+
+        inputAction = null;
+        inputPopup.style.display = "none";
+    };
+
+    popupInput.addEventListener("keydown", e => {
+        if (e.key === "Enter")
+            $("popup-confirm").click();
+
+        if (e.key === "Escape")
+            $("popup-cancel").click();
+    });
+
+    // =========================
+    // GIVE COOKIES
+    // =========================
+
+    $("give-cookies").onclick = () => {
+
+        ask(
+            "🍪 Give Cookies",
+            "How many cookies?",
+            amount => {
+
+                if (!window.Game)
+                    return;
+
+                Game.cookies = amount;
+
+                if (Game.Draw)
+                    Game.Draw();
+            }
+        );
+    };
+
+    // =========================
+    // SUGAR LUMPS
+    // =========================
+
+    $("give-lumps").onclick = () => {
+
+        ask(
+            "🍬 Give Sugar Lumps",
+            "How many sugar lumps?",
+            amount => {
+
+                if (!window.Game)
+                    return;
+
+                amount = Math.floor(amount);
+
+                if (typeof Game.lumps === "number")
+                    Game.lumps += amount;
+
+                if (typeof Game.lumpsTotal === "number")
+                    Game.lumpsTotal += amount;
+
+                if (Game.Draw)
+                    Game.Draw();
+            }
+        );
+    };
+
+    // =========================
+    // HEAVENLY CHIPS
+    // =========================
+
+    $("give-chips").onclick = () => {
+
+        ask(
+            "🍫 Give Heavenly Chips",
+            "How many heavenly chips?",
+            amount => {
+
+                amount = Math.floor(amount);
+
+                if (typeof Game.heavenlyChips === "number")
+                    Game.heavenlyChips += amount;
+
+                if (typeof Game.heavenlyChipsTotal === "number")
+                    Game.heavenlyChipsTotal += amount;
+
+                if (Game.Draw)
+                    Game.Draw();
+            }
+        );
+    };
+
+    // =========================
+    // PRESTIGE
+    // =========================
+
+    $("give-prestige").onclick = () => {
+
+        ask(
+            "⭐ Give Prestige",
+            "How many prestige levels?",
+            amount => {
+
+                amount = Math.floor(amount);
+
+                if (typeof Game.prestige === "number")
+                    Game.prestige += amount;
+
+                if (Game.Draw)
+                    Game.Draw();
+            }
+        );
+    };
+
+    // =========================
+    // BUILDING SELECTOR
+    // =========================
+
+    function populateBuildings() {
+
+        const select = $("building-select");
+
+        select.innerHTML = "";
+
+        if (!Game || !Game.ObjectsById)
+            return;
+
+        Game.ObjectsById.forEach(building => {
+
+            if (!building)
+                return;
+
+            const option =
+                document.createElement("option");
+
+            option.value = building.id;
+            option.textContent =
+                `${building.name} (${building.amount})`;
+
+            select.appendChild(option);
+        });
+    }
+
+    // =========================
+    // BUY STUFF
+    // =========================
+
+    $("buy-stuff").onclick = () => {
+
+        populateBuildings();
+
+        $("building-amount").value = 1;
+
+        $("buy-popup").style.display = "flex";
+    };
+
+    $("buy-cancel").onclick = () =>
+        $("buy-popup").style.display = "none";
+
+    $("buy-confirm").onclick = () => {
+
+        const building =
+            Game.ObjectsById[
+                Number($("building-select").value)
+            ];
+
+        const amount =
+            Math.floor(
+                Number($("building-amount").value)
+            );
+
+        if (!building || amount < 1)
+            return;
+
+        const cookies = Game.cookies;
+
+        try {
+
+            Game.cookies = 1e300;
+
+            for (let i = 0; i < amount; i++)
+                building.buy();
+
+        } finally {
+
+            Game.cookies = cookies;
+        }
+
+        if (Game.CalculateGains)
+            Game.CalculateGains();
+
+        if (Game.Draw)
+            Game.Draw();
+
+        $("buy-popup").style.display = "none";
+    };
+
+    // =========================
+    // MAX BUILDINGS
+    // =========================
+
+    $("max-buildings").onclick = () => {
+
+        if (!Game || !Game.ObjectsById)
+            return;
+
+        const cookies = Game.cookies;
+
+        try {
+
+            Game.cookies = 1e300;
+
+            Game.ObjectsById.forEach(building => {
+
+                if (!building)
+                    return;
+
+                building.buy(100);
+            });
+
+        } finally {
+
+            Game.cookies = cookies;
+        }
+
+        if (Game.CalculateGains)
+            Game.CalculateGains();
+
+        if (Game.Draw)
+            Game.Draw();
+    };
+
+    // =========================
+    // RESET BUILDING PRICES
+    // =========================
+
+    $("reset-prices").onclick = () => {
+
+        if (!Game || !Game.ObjectsById)
+            return;
+
+        Game.ObjectsById.forEach(building => {
+
+            if (!building)
+                return;
+
+            if (typeof building.basePrice === "number")
+                building.price = building.basePrice;
+        });
+
+        if (Game.CalculateGains)
+            Game.CalculateGains();
+
+        if (Game.Draw)
+            Game.Draw();
+    };
+
+    // =========================
+    // AUTO CLICKER
+    // =========================
+
+    let autoClicker = null;
+
+    $("auto-click").onclick = () => {
+
+        if (autoClicker) {
+
+            clearInterval(autoClicker);
+            autoClicker = null;
+
+            $("auto-click").textContent =
+                "🖱️ Auto Clicker: OFF";
+
+        } else {
+
+            autoClicker = setInterval(() => {
+
+                if (
+                    window.Game &&
+                    typeof Game.ClickCookie === "function"
+                ) {
+                    Game.ClickCookie();
+                }
+
+            }, 10);
+
+            $("auto-click").textContent =
+                "🖱️ Auto Clicker: ON";
+        }
+    };
+
+    // =========================
+    // FREEZE TIMERS
+    // =========================
+
+    let frozen = false;
+    let originalLogic = null;
+
+    $("freeze-game").onclick = () => {
+
+        if (!window.Game)
+            return;
+
+        if (!frozen) {
+
+            originalLogic = Game.Logic;
+
+            Game.Logic = function() {};
+
+            frozen = true;
+
+            $("freeze-game").textContent =
+                "❄️ Freeze Timers: ON";
+
+        } else {
+
+            if (originalLogic)
+                Game.Logic = originalLogic;
+
+            frozen = false;
+
+            $("freeze-game").textContent =
+                "❄️ Freeze Timers: OFF";
+        }
+    };
+
+    // =========================
+    // GOLDEN COOKIE
+    // =========================
+
+    $("golden-cookie").onclick = () => {
+
+        if (
+            window.Game &&
+            Game.shimmers
+        ) {
+
+            new Game.shimmer(
+                "golden"
+            );
+        }
+    };
+
+    // =========================
+    // WRATH COOKIE
+    // =========================
+
+    $("wrath-cookie").onclick = () => {
+
+        if (
+            window.Game &&
+            Game.shimmers
+        ) {
+
+            const shimmer =
+                new Game.shimmer(
+                    "golden"
+                );
+
+            if (shimmer) {
+                shimmer.force = "wrath";
+            }
+        }
+    };
+
+    // =========================
+    // UNLOCK UPGRADES
+    // =========================
+
+    $("unlock-upgrades").onclick = () => {
+
+        if (!Game || !Game.UpgradesById)
+            return;
+
+        Game.UpgradesById.forEach(upgrade => {
+
+            if (!upgrade)
+                return;
+
+            upgrade.unlocked = 1;
+        });
+
+        if (Game.RefreshStore)
+            Game.RefreshStore();
+
+        if (Game.Draw)
+            Game.Draw();
+    };
+
+    // =========================
+    // UNLOCK ACHIEVEMENTS
+    // =========================
+
+    $("unlock-achievements").onclick = () => {
+
+        if (!Game || !Game.AchievementsById)
+            return;
+
+        Game.AchievementsById.forEach(achievement => {
+
+            if (!achievement)
+                return;
+
+            if (typeof Game.Win === "function")
+                Game.Win(achievement.name);
+        });
+
+        if (Game.Draw)
+            Game.Draw();
+    };
+
+    // =========================
+    // GAME STATS
+    // =========================
+
+    $("show-stats").onclick = () => {
+
+        const stats = $("stats-content");
+
+        const cookies =
+            typeof Game.cookies === "number"
+                ? Game.cookies.toLocaleString()
+                : "N/A";
+
+        const cps =
+            typeof Game.cookiesPs === "number"
+                ? Game.cookiesPs.toLocaleString()
+                : "N/A";
+
+        const buildings =
+            Game.ObjectsById
+                ? Game.ObjectsById.reduce(
+                    (sum, b) =>
+                        sum + (b ? b.amount : 0),
+                    0
+                )
+                : "N/A";
+
+        stats.innerHTML = `
+            <div class="larp-stat">
+                Cookies
+                <span>${cookies}</span>
+            </div>
+
+            <div class="larp-stat">
+                CPS
+                <span>${cps}</span>
+            </div>
+
+            <div class="larp-stat">
+                Buildings
+                <span>${buildings}</span>
+            </div>
+
+            <div class="larp-stat">
+                Prestige
+                <span>${Game.prestige ?? 0}</span>
+            </div>
+
+            <div class="larp-stat">
+                Sugar Lumps
+                <span>${Game.lumps ?? 0}</span>
+            </div>
+
+            <div class="larp-stat">
+                Heavenly Chips
+                <span>${Game.heavenlyChips ?? 0}</span>
+            </div>
+        `;
+
+        $("stats-popup").style.display = "flex";
+    };
+
+    $("stats-close").onclick = () =>
+        $("stats-popup").style.display = "none";
+
+    // =========================
+    // CPS
+    // =========================
+
+    $("show-cps").onclick = () => {
+
+        const cps =
+            Game && typeof Game.cookiesPs === "number"
+                ? Game.cookiesPs
+                : 0;
+
+        alert(
+            "Current CPS: " +
+            cps.toLocaleString()
+        );
+    };
+
+    // =========================
+    // COOKIE COUNT
+    // =========================
+
+    $("show-cookies").onclick = () => {
+
+        const cookies =
+            Game && typeof Game.cookies === "number"
+                ? Game.cookies
+                : 0;
+
+        alert(
+            "Cookies: " +
+            cookies.toLocaleString()
+        );
+    };
+
+    // =========================
+    // REMOVE ADS
+    // =========================
+
+    $("remove-ads").onclick = () => {
+
+        const selectors = [
+            "#ads",
+            "#ad",
+            "#adcontainer",
+            "#adContainer",
+            ".ad",
+            ".ads",
+            ".ad-container",
+            ".adcontainer"
+        ];
+
+        document
+            .querySelectorAll(selectors.join(","))
+            .forEach(el => {
+
+                if (!menu.contains(el))
+                    el.style.display = "none";
+            });
+
+        $("remove-ads").textContent =
+            "✅ Ads Removed";
+    };
+
+    // =========================
+    // DEV TOOLS
+    // =========================
+
+    $("dev-tools").onclick = () => {
+
+        if (
+            Game &&
+            typeof Game.OpenSesame === "function"
+        ) {
+
+            Game.OpenSesame();
+
+        } else {
+
+            alert(
+                "Cookie Clicker Dev Tools are unavailable."
+            );
+        }
+    };
+
+    // =========================
+    // SCHOOL PASSWORD
+    // =========================
+
+    $("open-school").onclick = () => {
+
+        $("school-password").value = "";
+        $("school-popup").style.display = "flex";
+        $("school-password").focus();
+    };
+
+    $("school-cancel").onclick = () =>
+        $("school-popup").style.display = "none";
+
+    $("school-confirm").onclick = () => {
+
+        if ($("school-password").value === "123") {
+
+            $("school-popup").style.display = "none";
+            page(pages.school);
+
+        } else {
+
+            alert("Incorrect password.");
+            $("school-password").select();
+        }
+    };
+
+    $("school-password").addEventListener(
+        "keydown",
+        e => {
+
+            if (e.key === "Enter")
+                $("school-confirm").click();
+
+            if (e.key === "Escape")
+                $("school-cancel").click();
+        }
+    );
+
+    // =========================
+    // CLICK OUTSIDE POPUPS
+    // =========================
+
+    document
+        .querySelectorAll(".larp-overlay")
+        .forEach(overlay => {
+
+            overlay.addEventListener(
+                "click",
+                e => {
+
+                    if (e.target === overlay)
+                        overlay.style.display = "none";
+                }
+            );
+        });
+
+    // =========================
+    // Q + CLICK MOVE
+    // =========================
+
+    let qMode = false;
+
+    document.addEventListener("keydown", e => {
+
+        if (
+            e.key.toLowerCase() === "q" &&
+            !e.repeat &&
+            document.activeElement.tagName !== "INPUT" &&
+            document.activeElement.tagName !== "TEXTAREA"
+        ) {
+
+            qMode = true;
+
+            document.body.style.cursor =
+                "crosshair";
+
+            $("larp-title").textContent =
+                "CLICK TO MOVE";
+        }
+    });
+
+    document.addEventListener("keyup", e => {
+
+        if (e.key.toLowerCase() === "q") {
+
+            qMode = false;
+
+            document.body.style.cursor = "";
+
+            $("larp-title").textContent =
+                "LARP TOOLS";
+        }
+    });
+
+    document.addEventListener("click", e => {
+
+        if (!qMode)
+            return;
+
+        if (menu.contains(e.target))
+            return;
+
+        const rect =
+            menu.getBoundingClientRect();
+
+        let x =
+            e.clientX -
+            rect.width / 2;
+
+        let y =
+            e.clientY -
+            20;
+
+        x = Math.max(
+            0,
+            Math.min(
+                x,
+                window.innerWidth -
+                    rect.width
+            )
+        );
+
+        y = Math.max(
+            0,
+            Math.min(
+                y,
+                window.innerHeight -
+                    rect.height
+            )
+        );
+
+        menu.style.left = x + "px";
+        menu.style.top = y + "px";
+        menu.style.right = "auto";
+    });
+
+    // =========================
+    // DRAGGING
+    // =========================
+
+    let dragging = false;
+    let offsetX = 0;
+    let offsetY = 0;
+
+    $("larp-title").addEventListener(
+        "mousedown",
+        e => {
+
+            if (qMode)
+                return;
+
+            dragging = true;
+
+            const rect =
+                menu.getBoundingClientRect();
+
+            offsetX =
+                e.clientX -
+                rect.left;
+
+            offsetY =
+                e.clientY -
+                rect.top;
+
+            menu.style.left =
+                rect.left + "px";
+
+            menu.style.top =
+                rect.top + "px";
+
+            menu.style.right =
+                "auto";
+
+            e.preventDefault();
+        }
+    );
+
+    document.addEventListener(
+        "mousemove",
+        e => {
+
+            if (!dragging)
+                return;
+
+            let x =
+                e.clientX -
+                offsetX;
+
+            let y =
+                e.clientY -
+                offsetY;
+
+            x = Math.max(
+                0,
+                Math.min(
+                    x,
+                    window.innerWidth -
+                        menu.offsetWidth
+                )
+            );
+
+            y = Math.max(
+                0,
+                Math.min(
+                    y,
+                    window.innerHeight -
+                        menu.offsetHeight
+                )
+            );
+
+            menu.style.left =
+                x + "px";
+
+            menu.style.top =
+                y + "px";
+        }
+    );
+
+    document.addEventListener(
+        "mouseup",
+        () => {
+            dragging = false;
+        }
+    );
+
+})();
